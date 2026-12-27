@@ -1,0 +1,15 @@
+{
+  "projectName": "My App",
+  "projectKey": "PROJ",
+  "jiraSite": "your-team.atlassian.net",
+  "cloudId": "",
+  "ownerAccountId": "",
+  "jiraTimezone": "Europe/London",
+  "workingBranch": "develop",
+  "mainBranch": "main",
+  "plansPath": "docs/",
+  "checks": ["npm run lint", "npm test"],
+  "runApp": "npm run dev",
+  "finalTest": { "column": "Mobile Test", "where": "the phone" },
+  "addons": []
+}

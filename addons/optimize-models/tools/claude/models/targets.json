@@ -1,0 +1,10 @@
+{
+  "scene": "Assets/Scenes/Main.unity",
+  "lightFolder": "Assets/Models/Light",
+  "ownedFolders": ["Assets/Prefabs"],
+  "unlistedFrom": 10000,
+  "targets": [
+    { "name": "Bench", "sources": ["Bench"], "kind": "prop", "triangles": 4000 }
+  ],
+  "bestPossible": []
+}

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": ["mcp__unity-mcp__Unity_GetConsoleLogs"],
+    "deny": [
+      "Read(/Library/**)", "Read(/Temp/**)", "Read(/UserSettings/**)",
+      "Edit(/Library/**)", "Edit(/Temp/**)", "Edit(/UserSettings/**)", "Edit(/*.csproj)", "Edit(/*.slnx)"
+    ]
+  }
+}

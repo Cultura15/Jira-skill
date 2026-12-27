@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": ["Bash(supabase db lint:*)"],
+    "deny": [
+      "Bash(supabase db push:*)", "Bash(npx supabase db push:*)",
+      "Bash(supabase functions deploy:*)", "Bash(npx supabase functions deploy:*)",
+      "Bash(supabase secrets set:*)", "Bash(npx supabase secrets set:*)",
+      "Bash(supabase link:*)", "Bash(npx supabase link:*)"
+    ]
+  }
+}
