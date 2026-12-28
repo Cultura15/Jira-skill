@@ -25,10 +25,11 @@ Claude never pushes, merges, deletes tickets or moves one to Done without you.
 | `supabase` | Migration rules and checks, and a safe script for the hosted project |
 | `mobile` | iPhone build, install and log over the cable, and an agent that estimates the minimum phone. Brings `unity` |
 | `optimize-models` | `/optimize-model`: fewer triangles through Blender, with before/after photos, one model or a whole list unattended. Brings `unity` |
+| `make-models` | `/make-model`: a new model that is light from the start, with Tripo or Blender. Sends you a picture to like or send back before it goes into the project. Brings `unity` |
 
 ## Set up
 **You need:** Claude Code, git, Python 3.9+, and the Atlassian connector in Claude (claude.ai → Settings → Connectors). Node for `/eod`. macOS for marked screenshots and iPhone builds. Bash for the scripts (Git Bash on Windows).
-Unity add-ons: the `unity-mcp` connector and Unity's Test Framework package. `optimize-models`: Blender with its MCP connector, and `pip install pillow`.
+Unity add-ons: the `unity-mcp` connector and Unity's Test Framework package. `optimize-models`: Blender with its MCP connector, and `pip install pillow`. `make-models`: Blender, and a paid Tripo Studio plan if Claude should generate models.
 
 1. **Jira board:** make these columns, with exactly these names:
    `Backlog` · `Ready for Claude` · `In Progress (Claude)` · `Needs Owner` · `In Review` · `Done`
@@ -43,6 +44,7 @@ Unity add-ons: the `unity-mcp` connector and Unity's Test Framework package. `op
 4. Type `/ticket` and your first idea.
 
 `optimize-models` only: run `/optimize-model setup` to choose the scene, your own folders and the triangle targets.
+`make-models` only: run `/make-model setup` to connect Tripo and choose the limits.
 
 ## What the installer does to your project
 - Adds files under `.claude/`, `tools/claude/`, `docs/workflow/`, and for Unity `Assets/Editor/ClaudeWorkflow/`.
@@ -70,7 +72,7 @@ Unity add-ons: the `unity-mcp` connector and Unity's Test Framework package. `op
 ## In this repo
 ```
 core/       skills, agents, rules, scripts and docs that every project gets
-addons/     unity, supabase, mobile, optimize-models: same layout, copied on top of core
+addons/     unity, supabase, mobile, optimize-models, make-models: same layout, copied on top of core
 install.py  fills in your settings and copies the files
 tests/      python3 -m unittest discover tests
 ```

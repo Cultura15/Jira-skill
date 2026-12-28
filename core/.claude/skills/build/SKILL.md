@@ -62,11 +62,15 @@ Always release the lock, also after an error. Then report, short enough for a ph
 For each ticket, at most 5, one after another, never two at once:
 1. Do sections 1 and 2 here. Note `git rev-parse HEAD` and the baseline paths.
 2. Start one `general-purpose` agent. Its prompt: the ticket key; "read `.claude/skills/build/SKILL.md` and its add-ons, and do sections 3-6 for this ticket only; the coordinator did sections 1 and 2 and holds the lock: don't acquire, rename or release it, and don't start another build"; the baseline paths it must not touch. Don't retell the plan: the helper reads the ticket and its comments itself.
-3. The helper returns at most 15 lines: result, commit hash, test counts, play test, files left uncommitted, questions. What isn't on the ticket is lost when it ends, so its Done or Blocked comment must hold everything, including differences from the plan.
-4. **Check it, don't believe it:** the commit exists after the noted HEAD and names the ticket; test output is newer than the start and has the same counts; `git status` shows only the baseline; the ticket has a new Done or Blocked comment and the matching status.
+   - **Always a new helper**, never one that already did another ticket, and never a `fork`: both bring old context along.
+   - **Nothing from memory.** Add to the prompt: names, numbers, prices and paths come from a file, Jira or a tool result read in this context. Can't find it → say "not found" and use section 6, never fill the gap.
+3. The helper returns at most 15 lines: result, commit hash, test counts, play test, files left uncommitted, questions. Every claim names its proof: test output, commit or screenshot path. What isn't on the ticket is lost when it ends, so its Done or Blocked comment must hold everything, including differences from the plan.
+4. **Check it, don't believe it:** the commit exists after the noted HEAD and names the ticket; test output is newer than the start and has the same counts; `git status` shows only the baseline; the ticket has a new Done or Blocked comment and the matching status. Open the screenshots yourself.
    - Something is missing → send the same helper back once with exactly what. Still missing → section 6 here, and say what couldn't be proven.
    - The helper died → don't finish its work from memory: section 6 here, for the files that aren't in the baseline.
 5. `tools/claude/lock.sh release @@PROJECT_KEY@@-n`, then start again at section 1, step 2 for the next ticket. Skip tickets that depend on a blocked one. The same failure on two tickets in a row is an environment problem: stop the run.
+
+After 5 tickets stop, report, and suggest a new session with `/build` for the rest: it starts from Jira and git alone.
 
 Keep one line per finished ticket here for section 7; don't read the helper's code or logs into this session.
 

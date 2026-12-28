@@ -12,7 +12,7 @@ Work is tracked in **Jira**, project **@@PROJECT_NAME@@** (`@@PROJECT_KEY@@`). S
 | `/eod` | The day in chat, a message for a teammate, a kanban page | Read-only |
 | `/verify`, `/review`, `/jira-sync` | Checks, reviewer agents, local Jira copy | Run by the commands above, or on their own |
 
-- **One session per ticket.** Sessions share this checkout, so builds and tests take turns through `tools/claude/lock.sh`. Work in the main checkout, not a worktree.
+- **One session per ticket.** In a queue, each ticket gets its own fresh helper agent: nothing from memory, everything read from Jira, files or tool results. Sessions share this checkout, so builds and tests take turns through `tools/claude/lock.sh`. Work in the main checkout, not a worktree.
 - **Before editing code outside `/build`:** `tools/claude/lock.sh status`. Busy → wait.
 - **Small requests in chat:** just do them, run `/verify`, and commit when the owner says.
 - **Hard rules:** no secrets in git; never push, merge, change a hosted service or delete a ticket without the owner; never skip hooks; never call something done that you couldn't verify.

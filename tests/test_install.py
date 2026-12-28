@@ -1,7 +1,9 @@
 """Run from the repo root: python3 -m unittest discover tests"""
 import json
+import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -128,6 +130,35 @@ class ToolsTest(ProjectTest):
         run = self.tool(sys.executable, "-I", "tools/claude/jira_sync.py", "page.json", "docs/jira", "all")
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("Needs you (1)", self.read("docs/jira/README.md"))
+
+    def test_model_check(self):
+        self.run_install(finalTest=FINAL, addons=["make-models"])
+        for count, code in ((1200, 0), (1201, 1)):
+            doc = {"nodes": [{"mesh": 0}], "meshes": [{"primitives": [{"indices": 0, "attributes": {}}]}], "accessors": [{"count": count * 3}]}
+            text = json.dumps(doc).encode()
+            (self.project / "a.glb").write_bytes(b"glTF" + bytes(8) + struct.pack("<I", len(text)) + b"JSON" + text)
+            run = self.tool(sys.executable, "tools/claude/models/check_model.py", "close_prop", "a.glb")
+            self.assertEqual(run.returncode, code, run.stdout + run.stderr)
+
+    def test_unity_tests_try_again_after_a_crash(self):
+        self.run_install(finalTest=FINAL, addons=["unity"])
+        (self.project / "ProjectSettings").mkdir()
+        (self.project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.0.0f1\n")
+        fake = self.project / "fake-unity"
+        fake.write_text("""#!/usr/bin/env bash
+echo "$@" >> calls
+while [[ $# -gt 0 ]]; do [[ "$1" == -testResults ]] && out="$2"; [[ "$1" == -logFile ]] && log="$2"; shift; done
+echo log > "$log"
+[[ $(wc -l < calls) -ge 2 ]] || exit 1
+echo '<test-run total="2" passed="1" failed="1"><test-case fullname="A.B" result="Failed">' > "$out"; exit 2
+""")
+        fake.chmod(0o755)
+        run = subprocess.run(["tools/claude/unity.sh", "test", "PlayMode", "Flow"], cwd=self.project, capture_output=True, text=True,
+                             env={**os.environ, "UNITY_EDITOR": str(fake)})
+        self.assertEqual(run.returncode, 2, run.stderr)
+        self.assertIn('failed="1"', run.stdout)
+        self.assertIn('fullname="A.B"', run.stdout)
+        self.assertIn("-testCategory Flow", self.read("calls"))
 
     @unittest.skipUnless(shutil.which("node"), "needs Node")
     def test_day_page(self):

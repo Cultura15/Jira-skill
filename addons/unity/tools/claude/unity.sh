@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compiles or tests this project with the editor closed. macOS, and Git Bash on Windows.
-# Usage: tools/claude/unity.sh compile | test EditMode | test PlayMode
+# Usage: tools/claude/unity.sh compile | test EditMode | test PlayMode ["<category>;<category>"]
 # Another install folder: set UNITY_EDITOR to the full path of the Unity program.
 set -euo pipefail
 
@@ -26,13 +26,23 @@ case "${1:-}" in
     mode="${2:-}"
     [[ "$mode" == EditMode || "$mode" == PlayMode ]] || { echo "unity: test EditMode or PlayMode" >&2; exit 64; }
     results="Logs/claude-tests-$mode.xml" log="Logs/claude-tests-$mode.log"
-    rm -f "$results"
-    graphics=(); [[ "$mode" == PlayMode ]] || graphics=(-nographics)
-    code=0
-    "$unity" -batchmode ${graphics[@]+"${graphics[@]}"} -projectPath . -runTests -testPlatform "$mode" -testResults "$PWD/$results" -logFile "$log" || code=$?
-    [[ -f "$results" ]] || { echo "unity: no results, see $log" >&2; exit 1; }
-    grep -o '<test-run [^>]*' "$results" | grep -oE '(total|passed|failed|skipped)="[0-9]+"' | tr '\n' ' '
-    echo "exit $code, $results"
+    options=(-batchmode -projectPath . -runTests -testPlatform "$mode" -testResults "$PWD/$results" -logFile "$log")
+    [[ "$mode" == PlayMode ]] || options+=(-nographics)
+    [[ -z "${3:-}" ]] || options+=(-testCategory "$3")
+    for try in 1 2; do   # Unity sometimes dies before it writes a result
+      rm -f "$results" "$log"
+      code=0; "$unity" "${options[@]}" || code=$?
+      [[ ! -s "$results" ]] || break
+      if grep -q "another Unity instance" "$log" 2>/dev/null; then
+        echo "unity: the project is open in Unity: close it, or run the tests in the editor" >&2; exit 3
+      fi
+      if grep -E "error CS" "$log" 2>/dev/null | sort -u; then exit 1; fi
+      echo "unity: no results, try $try" >&2
+    done
+    [[ -s "$results" ]] || { echo "unity: tests did not run, see $log" >&2; exit 1; }
+    grep -o '<test-run [^>]*' "$results" | grep -oE ' (total|passed|failed|skipped)="[0-9]+"' | tr -d '\n' || true
+    echo " exit $code, $results"
+    grep -oE '<test-case [^>]*result="Failed"' "$results" | grep -oE ' fullname="[^"]*"' || true
     exit "$code" ;;
   *) sed -n '3,4s/^# //p' "$0" >&2; exit 64 ;;
 esac

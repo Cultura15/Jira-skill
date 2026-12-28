@@ -1,0 +1,12 @@
+{
+  "about": "Limits for new models: the most a model may have, not a target. Starting values, not measured on a phone. triangles and materials go from close up to far away.",
+  "modelFolder": "Assets/Models",
+  "types": {
+    "small_prop":        { "triangles": [1500, 400],         "materials": [1, 1],    "texture": 512 },
+    "detailed_prop":     { "triangles": [4000, 1000, 300],   "materials": [2, 1, 1], "texture": 1024 },
+    "close_prop":        { "triangles": [1200],              "materials": [1],       "texture": 512 },
+    "repeated_building": { "triangles": [8000, 2500, 600],   "materials": [3, 2, 1], "texture": 2048 },
+    "one_off_building":  { "triangles": [15000, 5000, 1500], "materials": [3, 2, 1], "texture": 2048 },
+    "character":         { "triangles": [2000],              "materials": [1],       "texture": 1024 }
+  }
+}

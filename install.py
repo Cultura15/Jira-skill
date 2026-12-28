@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ADDONS = {"unity": [], "supabase": [], "mobile": ["unity"], "optimize-models": ["unity"]}
+ADDONS = {"unity": [], "supabase": [], "mobile": ["unity"], "optimize-models": ["unity"], "make-models": ["unity"]}
 CONFIG = ".claude/workflow.json"
 HASHES = ".claude/workflow-files.json"
 MERGED = {"gitignore.block", "CLAUDE.block.md", ".claude/settings.json"}
